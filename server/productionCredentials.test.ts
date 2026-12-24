@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+// These call the real providers, so they only run where the keys are set.
+const missing = (...names: string[]) => names.some(name => !process.env[name]);
+
 const requiredSecret = (name: string) => {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not configured.`);
@@ -7,7 +10,7 @@ const requiredSecret = (name: string) => {
 };
 
 describe("production data-provider credentials", () => {
-  it("obtains a server-side Copernicus OAuth access token", async () => {
+  it.skipIf(missing("COPERNICUS_CLIENT_ID", "COPERNICUS_CLIENT_SECRET"))("obtains a server-side Copernicus OAuth access token", async () => {
     const body = new URLSearchParams({
       grant_type: "client_credentials",
       client_id: requiredSecret("COPERNICUS_CLIENT_ID"),
@@ -25,7 +28,7 @@ describe("production data-provider credentials", () => {
     expect(payload.expires_in).toBeGreaterThan(0);
   }, 30_000);
 
-  it("accepts the OpenAQ ground-monitoring key", async () => {
+  it.skipIf(missing("OPENAQ_API_KEY"))("accepts the OpenAQ ground-monitoring key", async () => {
     const response = await fetch("https://api.openaq.org/v3/locations?limit=1", {
       headers: { "X-API-Key": requiredSecret("OPENAQ_API_KEY") },
     });
@@ -34,7 +37,7 @@ describe("production data-provider credentials", () => {
     expect(Array.isArray(payload.results)).toBe(true);
   }, 30_000);
 
-  it("accepts the NASA FIRMS active-fire key", async () => {
+  it.skipIf(missing("FIRMS_MAP_KEY"))("accepts the NASA FIRMS active-fire key", async () => {
     const key = requiredSecret("FIRMS_MAP_KEY");
     const response = await fetch(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(key)}/VIIRS_NOAA20_NRT/world/1`);
     expect(response.ok).toBe(true);
