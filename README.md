@@ -58,7 +58,7 @@ pnpm dev          # development server
 | Command | Description |
 |---|---|
 | `pnpm check` | Type-check with `tsc --noEmit` |
-| `pnpm test` | Run the Vitest suite |
+| `pnpm test` | Run the Vitest suite. Four tests call real providers and are skipped unless `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET`, `OPENAQ_API_KEY` and `FIRMS_MAP_KEY` are set |
 | `pnpm build` | Build client (Vite) and bundle server (esbuild) into `dist/` |
 | `pnpm start` | Run the production build |
 | `pnpm format` | Format with Prettier |
