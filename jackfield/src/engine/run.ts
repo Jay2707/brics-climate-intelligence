@@ -120,6 +120,9 @@ export async function executeRun(runId: string, shutdown: AbortSignal) {
         const answers = await answered(runId, paused.map((p) => p.id!));
         if (!Object.keys(answers).length) {
           await db.update(runs).set({ status: "waiting", leaseUntil: null }).where(mine());
+          // Announced after the row changes, so whoever hears it can read the run and see it waiting.
+          const open = await openRequests(runId);
+          if (open.length) await bus.emit({ type: "run.waiting", approvals: open });
           // An answer that landed while this worker still held the run found nobody to wake. Look once more.
           if (!Object.keys(await answered(runId, paused.map((p) => p.id!))).length) return;
           const again = await claim(runId);
@@ -139,7 +142,6 @@ export async function executeRun(runId: string, shutdown: AbortSignal) {
       const asks = openInterrupts(after.tasks).map((i) => ({ interruptId: i.id!, requests: (i.value as Pause).requests }));
       if (!asks.length) return await close(runId, bus, "done", after.values.result, null);
       await db.insert(approvals).values(asks.flatMap((a) => a.requests.map((request) => ({ runId, id: request.id, interruptId: a.interruptId, request })))).onConflictDoNothing();
-      await bus.emit({ type: "run.waiting", approvals: await openRequests(runId) });
     }
   } catch (error) {
     if (lost) return;

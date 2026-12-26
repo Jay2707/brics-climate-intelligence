@@ -3,7 +3,7 @@ import type { Flow } from "@/core/flow";
 import { STARTERS } from "@/core/starters";
 import { agents, approvals, db, memories, messages, pool, runs, toolCalls } from "@/db";
 import { redis } from "@/db/redis";
-import { storedEvents } from "@/engine/bus";
+import { follow, storedEvents } from "@/engine/bus";
 import { recall, remember } from "@/engine/memory";
 import { cancel, decide, executeRun, InvalidFlow, startRun, sweep } from "@/engine/run";
 import { eq } from "drizzle-orm";
@@ -71,8 +71,11 @@ describe("orchestration", () => {
 describe("approvals", () => {
   test("a refund waits, frees the worker, then happens once", async () => {
     const run = await start("support-desk", REFUND);
-    await executeRun(run.id, never);
+    const done = executeRun(run.id, never);
+    // Whoever hears "waiting" must also read it: the API answers from the row at that moment.
+    for await (const item of follow(run.id, "0", AbortSignal.timeout(10_000))) if (item?.event.type === "run.waiting") break;
     expect((await row(run.id)).status).toBe("waiting");
+    await done;
     const [ask] = (await view(run.id)).approvals;
     expect(ask).toMatchObject({ kind: "tool", title: "issue_refund", args: { order_id: "A-1042", amount: 89.5 } });
     expect(await db.select().from(toolCalls).where(eq(toolCalls.tool, "issue_refund"))).toHaveLength(0);
