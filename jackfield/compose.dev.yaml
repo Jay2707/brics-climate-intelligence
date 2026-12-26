@@ -1,0 +1,5 @@
+# Only the databases, reachable from `pnpm dev`:
+# docker compose -f compose.yaml -f compose.dev.yaml up -d postgres redis
+services:
+  postgres: { ports: ["127.0.0.1:5432:5432"] }
+  redis: { ports: ["127.0.0.1:6379:6379"] }

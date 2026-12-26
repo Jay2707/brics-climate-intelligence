@@ -76,7 +76,11 @@ export function reduceRun(run: RunView, e: RunEvent): RunView {
 
   switch (e.type) {
     case "run.started": return { ...run, status: "running", input: e.input, start: e.at };
-    case "run.resumed": return { ...run, status: "running", approvals: [] };
+    case "run.resumed": return {
+      ...run, status: "running", approvals: [],
+      // A step whose question was answered is at work again. One still being asked keeps waiting.
+      nodes: Object.fromEntries(Object.entries(run.nodes).map(([k, n]) => [k, n.status === "waiting" && !run.approvals.some((a) => a.node === k) ? { ...n, status: "running" as const } : n])),
+    };
     case "run.waiting": {
       let nodes = run.nodes;
       for (const a of e.approvals) nodes = { ...nodes, [a.node]: { ...(nodes[a.node] ?? { laps: 1, text: "", usd: 0 }), status: "waiting" } };

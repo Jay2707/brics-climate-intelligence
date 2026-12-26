@@ -1,3 +1,4 @@
+import { foldRun, type ApprovalRequest } from "@/core/events";
 import { edgeId, flowSchema, type Flow } from "@/core/flow";
 import { costOf, modelById, MODELS } from "@/core/models";
 import { difficulty, rank, type RouteInput } from "@/core/routing";
@@ -89,4 +90,15 @@ describe("routing", () => {
     expect(difficulty("hi, are you open today?", 0)).toBeLessThan(0.34);
     expect(difficulty("Compare these two architectures, analyze the trade-offs and design a migration plan step by step.\n1. a\n2. b\n3. c".repeat(8), 6)).toBeGreaterThan(0.67);
   });
+});
+
+test("after an approval, only the step that was answered goes back to running", () => {
+  const ask = (id: string, node: string): ApprovalRequest => ({ id, node, kind: "gate", title: "ok?", detail: "" });
+  const run = foldRun([
+    { at: 0, type: "run.started", input: "hi" },
+    { at: 1, type: "run.waiting", approvals: [ask("1", "a"), ask("2", "b")] },
+    { at: 2, type: "approval.decided", id: "1", approve: true, note: "" },
+    { at: 3, type: "run.resumed", why: "approval" },
+  ]);
+  expect([run.nodes.a!.status, run.nodes.b!.status]).toEqual(["running", "waiting"]);
 });

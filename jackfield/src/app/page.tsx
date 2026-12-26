@@ -38,7 +38,7 @@ export default function Home() {
 
         <section className="bg-well-2">
           <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
-            <img src="/builder.webp" width={2880} height={1800} alt="The Jackfield studio replaying a run. A router has sent a bug report to the Engineer agent, whose first model was down, so the run moved to the fallback." className="h-auto w-full rounded-[3px] border border-black/60 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)]" />
+            <img src="/builder.webp" width={2400} height={1500} alt="The Jackfield studio replaying a run. A router has sent a bug report to the Engineer agent, whose first model was down, so the run moved to the fallback." className="h-auto w-full rounded-[3px] border border-black/60 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)]" />
             <p className="mt-5 max-w-[70ch] text-[15px] text-well-ink">A run is a list of events. The canvas, the trace and the timeline all read the same list, so dragging the playhead back shows exactly what each agent knew at that moment.</p>
           </div>
         </section>
@@ -90,8 +90,8 @@ function Recovery() {
   return (
     <figure>
       <div className="overflow-x-auto"><div className="min-w-[720px]">
-        {[["Worker A", <><Bar key="1" at={0} w={16} kind="bg-model text-white">Model</Bar><Bar key="2" at={17} w={9} kind="bg-tools text-[#14171a]">Tool</Bar><Bar key="3" at={27} w={11} kind="bg-model/60 text-white">Model</Bar><span key="x" className="absolute inset-y-0 left-[38%] flex items-center gap-2 border-l-4 border-bad pl-2 text-[13px] font-semibold">Killed</span></>],
-          ["Worker B", <><span key="0" className="absolute inset-y-0 left-[38%] flex w-[20%] items-center justify-center border-y border-dashed border-well-ink/50 text-[13px] text-well-ink">lease runs out</span><Bar key="1" at={58} w={15} kind="bg-model text-white">Model, again</Bar><Bar key="2" at={74} w={9} kind="bg-tools text-[#14171a]">Tool</Bar><Bar key="3" at={84} w={16} kind="bg-model text-white">Answer</Bar></>]].map(([name, bars]) => (
+        {[["Worker A", <><Bar key="1" at={0} w={16} kind="bg-model text-[#14171a]">Model</Bar><Bar key="2" at={17} w={9} kind="bg-tools text-[#14171a]">Tool</Bar><Bar key="3" at={27} w={11} kind="bg-model/60 text-white">Model</Bar><span key="x" className="absolute inset-y-0 left-[38%] flex items-center gap-2 border-l-4 border-bad pl-2 text-[13px] font-semibold">Killed</span></>],
+          ["Worker B", <><span key="0" className="absolute inset-y-0 left-[38%] flex w-[20%] items-center justify-center border-y border-dashed border-well-ink/50 text-[13px] text-well-ink">lease runs out</span><Bar key="1" at={58} w={15} kind="bg-model text-[#14171a]">Model, again</Bar><Bar key="2" at={74} w={9} kind="bg-tools text-[#14171a]">Tool</Bar><Bar key="3" at={84} w={16} kind="bg-model text-[#14171a]">Answer</Bar></>]].map(([name, bars]) => (
           <div key={name as string} className="flex items-center border-b border-well-line"><span className="wide w-28 flex-none text-[14px]">{name}</span><div className="relative h-16 flex-1">{bars}</div></div>
         ))}
         <div className="flex text-[13px] text-well-ink"><span className="w-28 flex-none pt-2">Checkpoints</span><div className="relative h-10 flex-1">{[0, 16.5, 26.5, 73.5, 83.5, 100].map((x) => <span key={x} className="absolute top-0 h-4 w-0.5 -translate-x-1/2 bg-memory" style={{ left: `${x}%` }} />)}</div></div>

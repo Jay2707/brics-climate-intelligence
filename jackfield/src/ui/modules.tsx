@@ -49,7 +49,7 @@ function Jack({ port, type, position, className = "" }: { port: Port; type: "sou
     return signal === port.signal && c.fromHandle.type !== type;
   });
   return (
-    <Handle id={port.id} type={type} position={position} aria-label={`${port.label} jack`}
+    <Handle id={port.id} type={type} position={position} title={`${port.label} jack`}
       className={`jack !static !transform-none ${fit === false ? "opacity-35" : ""} ${fit ? "[&_.jack-ring]:[filter:brightness(1.25)_drop-shadow(0_0_7px_#fff)]" : ""} ${className}`}>
       <span className="pointer-events-none"><JackArt signal={port.signal} /></span>
     </Handle>

@@ -9,11 +9,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "concurrently -k -n web,worker -c blue,yellow \"next dev\" \"tsx watch src/worker/index.ts\"",
+    "dev": "concurrently -k -n web,worker -c blue,yellow \"next dev -H 127.0.0.1\" \"tsx watch src/worker/index.ts\"",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "worker": "tsx src/worker/index.ts",
-    "check": "tsc --noEmit",
+    "check": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts"

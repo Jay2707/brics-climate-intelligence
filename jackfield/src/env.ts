@@ -7,7 +7,8 @@ export const env = z.object({
   DATABASE_URL: z.string().default("postgres://jackfield:jackfield@localhost:5432/jackfield"),
   REDIS_URL: z.string().default("redis://localhost:6379"),
   STUDIO_PASSWORD: optional,
-  PUBLIC_URL: optional,
+  /** Keeps the studio shut until a password is set. On in the Docker image, where the port may face a network. */
+  REQUIRE_PASSWORD: flag,
   ANTHROPIC_API_KEY: optional,
   OPENAI_API_KEY: optional,
   GOOGLE_API_KEY: optional,

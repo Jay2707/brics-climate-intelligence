@@ -1,0 +1,57 @@
+name: jackfield
+
+x-app: &app
+  build: .
+  image: jackfield
+  init: true
+  restart: unless-stopped
+  env_file: [{ path: .env, required: false }]
+  environment: &env
+    DATABASE_URL: postgres://jackfield:jackfield@postgres:5432/jackfield
+    REDIS_URL: redis://redis:6379
+  # Lets LOCAL_LLM_URL point at a model server on this machine: http://host.docker.internal:11434/v1
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  # Edit mcp.json and restart. No rebuild needed.
+  volumes: ["./mcp.json:/app/mcp.json:ro"]
+  depends_on: { migrate: { condition: service_completed_successfully } }
+
+services:
+  web:
+    <<: *app
+    environment:
+      <<: *env
+      # Safe only because the port below is bound to this machine. Set STUDIO_PASSWORD before you put a proxy in front.
+      REQUIRE_PASSWORD: "false"
+    ports: ["127.0.0.1:${PORT:-3000}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "src/worker/index.ts"]
+
+  migrate:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "src/db/migrate.ts"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: jackfield, POSTGRES_PASSWORD: jackfield, POSTGRES_DB: jackfield }
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U jackfield"], interval: 2s, retries: 30 }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
+
+volumes:
+  postgres:

@@ -129,7 +129,7 @@ function Bench({ agent: first, versions: firstVersions, configured, past }: Prop
               </button>
             ))}
           </nav>
-          <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
+          <main className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
             <div className="relative h-[52dvh] lg:h-auto lg:min-h-[300px] lg:flex-1">
               <Canvas flow={flow} selected={selected} locked={showingRun} onSelect={(id) => { setSelected(id); if (id && tab !== "run") setTab("module"); }} onEdit={doc.editFlow} />
               {run.id && (
@@ -143,7 +143,7 @@ function Bench({ agent: first, versions: firstVersions, configured, past }: Prop
               {asks.length > 0 && <div className={`${tab === "run" ? "lg:hidden" : ""} absolute bottom-3 right-3 w-80 max-w-[calc(100%-1.5rem)] space-y-2`}>{asks.map((a) => <Ask key={a.id} runId={run.id!} ask={a} flow={flow} />)}</div>}
             </div>
             <Timeline run={run} flow={flow} picked={picked} onPick={(k) => { setPicked(k); setTab("run"); }} onResize={refit} />
-          </div>
+          </main>
           <aside className="flex flex-none flex-col border-t border-edge bg-plate lg:w-[348px] lg:border-l lg:border-t-0">
             <div role="tablist" aria-label="Panel" className="flex border-b border-edge" onKeyDown={(e) => {
               const order: Tab[] = ["module", "run", "deploy"];

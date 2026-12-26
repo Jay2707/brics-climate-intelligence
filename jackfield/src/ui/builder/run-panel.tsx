@@ -49,7 +49,7 @@ export function RunPanel({ run, flow, input, setInput, fresh, setFresh, starting
           {view.approvals.map((a) => <Ask key={a.id} runId={id!} ask={a} flow={flow} />)}
           {step ? <StepDetail step={step} onClose={() => onPick(null)} /> : (
             <>
-              {view.output !== null && <section><h3 className="mb-1.5 text-[13px] font-semibold">Answer</h3><div className="screen max-h-96 overflow-y-auto whitespace-pre-wrap break-words px-3 py-2.5 text-[12px]">{view.output || "The run ended without reaching an output."}</div></section>}
+              {view.output !== null && <section><h2 className="mb-1.5 text-[13px] font-semibold">Answer</h2><div className="screen max-h-96 overflow-y-auto whitespace-pre-wrap break-words px-3 py-2.5 text-[12px]">{view.output || "The run ended without reaching an output."}</div></section>}
               {view.error && <Note tone="bad">{view.error}</Note>}
               <Steps steps={view.steps} onPick={onPick} />
             </>
@@ -72,7 +72,7 @@ export function Ask({ runId, ask, flow }: { runId: string; ask: ApprovalRequest;
   };
   return (
     <section className="border-2 border-tools bg-plate-hi p-3" aria-label="Approval needed">
-      <h3 className="font-semibold">{ask.kind === "tool" ? <>{flow.nodes.find((n) => n.id === ask.node)?.label ?? ask.node} wants to call <code className="mono">{ask.title}</code></> : ask.title}</h3>
+      <h2 className="font-semibold">{ask.kind === "tool" ? <>{flow.nodes.find((n) => n.id === ask.node)?.label ?? ask.node} wants to call <code className="mono">{ask.title}</code></> : ask.title}</h2>
       {ask.args
         ? <dl className="screen my-2 grid grid-cols-[auto_1fr] gap-x-4 px-3 py-2">{Object.entries(ask.args).map(([k, v]) => <div key={k} className="contents"><dt className="text-screen-dim">{k}</dt><dd className="break-words">{typeof v === "string" ? v : JSON.stringify(v)}</dd></div>)}</dl>
         : ask.detail && <div className="screen my-2 max-h-40 overflow-y-auto whitespace-pre-wrap px-3 py-2">{ask.detail}</div>}
@@ -96,7 +96,7 @@ function Steps({ steps, onPick }: { steps: Step[]; onPick: (key: string) => void
   if (!steps.length) return null;
   return (
     <section>
-      <h3 className="mb-1.5 text-[13px] font-semibold">{plural(steps.length, "step")}</h3>
+      <h2 className="mb-1.5 text-[13px] font-semibold">{plural(steps.length, "step")}</h2>
       <ol className="rule border-y border-edge">{steps.map((s) => (
         <li key={s.key}><button type="button" onClick={() => onPick(s.key)} className="flex w-full items-center gap-2.5 px-1 py-1.5 text-left text-sm hover:bg-plate-hi">
           <i className={`h-3 w-3 flex-none rounded-[2px] ${s.status === "failed" ? "bg-bad" : KIND[s.kind]}`} />
@@ -109,19 +109,19 @@ function Steps({ steps, onPick }: { steps: Step[]; onPick: (key: string) => void
 }
 
 const Block = ({ title, children }: { title: string; children: string }) => (
-  <section><h4 className="mb-1 text-[13px] font-semibold">{title}</h4><pre className="screen max-h-72 overflow-auto whitespace-pre-wrap break-words px-3 py-2">{children}</pre></section>
+  <section><h3 className="mb-1 text-[13px] font-semibold">{title}</h3><pre className="screen max-h-72 overflow-auto whitespace-pre-wrap break-words px-3 py-2">{children}</pre></section>
 );
 const pretty = (text: string) => { try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; } };
 
 export function StepDetail({ step, onClose }: { step: Step; onClose: () => void }) {
   return (
     <section className="space-y-3">
-      <div className="flex items-center gap-2"><i className={`h-3 w-3 rounded-[2px] ${KIND[step.kind]}`} /><h3 className="min-w-0 flex-1 truncate font-semibold">{nameOf(step)}</h3><span className="mono">{lasted(step)}</span><Button kind="bare" onClick={onClose}>All steps</Button></div>
+      <div className="flex items-center gap-2"><i className={`h-3 w-3 rounded-[2px] ${KIND[step.kind]}`} /><h2 className="min-w-0 flex-1 truncate font-semibold">{nameOf(step)}</h2><span className="mono">{lasted(step)}</span><Button kind="bare" onClick={onClose}>All steps</Button></div>
       {step.detail.map((d, i) => {
         switch (d.type) {
           case "model.routed": return (
             <div key={i}>
-              <h4 className="mb-1 text-[13px] font-semibold">Why this model</h4>
+              <h3 className="mb-1 text-[13px] font-semibold">Why this model</h3>
               <ol className="rule border-y border-edge text-sm">{d.ranking.map((r, j) => <li key={r.model} className={`flex gap-2.5 py-1.5 ${r.ok ? "" : "opacity-60"}`}><span className="mono w-4">{j + 1}</span><span className="flex-1">{r.name}</span><span className="text-right text-[13px] text-ink-2">{r.why}</span></li>)}</ol>
             </div>
           );
@@ -142,7 +142,7 @@ export function StepDetail({ step, onClose }: { step: Step; onClose: () => void 
             </div>
           );
           case "memory.recalled": return (
-            <div key={i}><h4 className="mb-1 text-[13px] font-semibold">Recalled for “{d.query.slice(0, 80)}”</h4>
+            <div key={i}><h3 className="mb-1 text-[13px] font-semibold">Recalled for “{d.query.slice(0, 80)}”</h3>
               {d.hits.length ? <ul className="rule border-y border-edge">{d.hits.map((h) => <li key={h.id} className="py-2 text-sm">{h.content}<span className="mono block text-ink-2">score {h.score.toFixed(2)}</span></li>)}</ul> : <p className="text-sm text-ink-2">Nothing relevant.</p>}
             </div>
           );
@@ -156,7 +156,7 @@ export function StepDetail({ step, onClose }: { step: Step; onClose: () => void 
 const STAGE: Record<string, string> = { validate: "Validate", approve: "Approve", journal: "Journal", limit: "Rate limit", execute: "Execute", clip: "Clip" };
 function Stages({ stages, ok }: { stages: { name: string; ms: number; note?: string }[]; ok: boolean }) {
   return (
-    <section><h4 className="mb-1 text-[13px] font-semibold">Stages it went through</h4>
+    <section><h3 className="mb-1 text-[13px] font-semibold">Stages it went through</h3>
       <ol className="rule border-y border-edge text-sm">{stages.map((s, i) => (
         <li key={s.name} className="flex items-center gap-2.5 py-1"><Led on={!ok && i === stages.length - 1 ? "bad" : "ok"} /><span className="w-20">{STAGE[s.name] ?? s.name}</span><span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{s.note}</span><span className="mono">{s.ms} ms</span></li>
       ))}</ol>

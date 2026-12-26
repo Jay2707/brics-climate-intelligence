@@ -88,7 +88,7 @@ export function Timeline({ run, flow, picked, onPick, onResize }: { run: RunStat
                   <button key={s.key} type="button" onClick={() => onPick(s.key)} aria-pressed={picked === s.key}
                     title={`${modelById(s.title)?.name ?? s.title}, ${ms(to - from)}`}
                     className={`absolute h-[20px] overflow-hidden rounded-[2px] border border-black/40 text-left text-[11px] font-semibold leading-[18px] text-[#14171a] ${picked === s.key ? "z-10 outline-2 outline-offset-1 outline-ink" : ""}`}
-                    style={{ left: x(from), width: `max(9px, ${x(to - from)})`, top: row * 24 + 5, background: paint(s, from, to, time.toT), color: s.status === "failed" || s.kind === "model" ? "#fff" : undefined, opacity: from > head ? 0.25 : 1 }}>
+                    style={{ left: x(from), width: `max(9px, ${x(to - from)})`, top: row * 24 + 5, background: paint(s, from, to, time.toT), color: s.status === "failed" ? "#fff" : undefined, opacity: from > head ? 0.25 : 1 }}>
                     <span className="block truncate px-1.5">{modelById(s.title)?.name ?? s.title}</span>
                   </button>
                 ))}

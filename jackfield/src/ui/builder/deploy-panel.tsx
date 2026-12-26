@@ -78,7 +78,7 @@ export function DeployPanel({ agent, setAgent, versions, setVersions, flow, tool
 
       {key && (
         <section className="border-2 border-memory bg-plate-hi p-3">
-          <h3 className="mb-1 font-semibold">API key</h3>
+          <h2 className="mb-1 font-semibold">API key</h2>
           <p className="mb-2 text-sm text-ink-2">Copy it now. Only a hash is stored, so it cannot be shown again.</p>
           <div className="flex gap-2"><code className="screen min-w-0 flex-1 truncate px-2.5 py-2">{key}</code><Copy text={key} label="Copy API key" /></div>
         </section>
@@ -87,7 +87,7 @@ export function DeployPanel({ agent, setAgent, versions, setVersions, flow, tool
       {live && (
         <>
           <section>
-            <h3 className="mb-1.5 text-[13px] font-semibold">Chat page</h3>
+            <h2 className="mb-1.5 text-[13px] font-semibold">Chat page</h2>
             <Toggle label="Anyone with the link can use it" hint="Their messages run on your model keys." checked={agent.publicChat} disabled={busy} onChange={(publicChat) => change({ publicChat })} />
             {agent.publicChat && <a className="btn mt-2 w-full" href={`/a/${agent.slug}`} target="_blank" rel="noreferrer"><Icon name="open" />Open chat page</a>}
           </section>
@@ -101,7 +101,7 @@ export function DeployPanel({ agent, setAgent, versions, setVersions, flow, tool
 
       {versions.length > 0 && (
         <section>
-          <h3 className="mb-1.5 text-[13px] font-semibold">Versions</h3>
+          <h2 className="mb-1.5 text-[13px] font-semibold">Versions</h2>
           <ul className="rule border-y border-edge">{versions.map((v) => (
             <li key={v.number} className="flex items-center gap-2 py-1.5 text-sm">
               <Led on={v.number === agent.liveVersion ? "ok" : "off"} /><span className="mono w-7">v{v.number}</span>
