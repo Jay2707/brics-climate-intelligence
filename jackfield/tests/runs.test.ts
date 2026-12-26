@@ -172,6 +172,15 @@ describe("memory", () => {
     expect(await recall(a, "mira", "'; drop table memories; -- !!! & |", 5)).toEqual([]);
     await db.delete(memories);
   });
+  test("recalled facts are context for the dry run, not part of what it is asked", async () => {
+    await remember(ids["support-desk"]!, null, "A refund over $100 needs a photo", 0.9);
+    const run = await start("support-desk", REFUND);
+    await executeRun(run.id, never);
+    const v = await view(run.id);
+    expect(v.steps[0]!.title).toBe("Recalled 1");
+    expect(v.approvals[0]!.args).toMatchObject({ reason: REFUND });
+    await db.delete(memories);
+  });
   test("a finished run becomes conversation history for the next one", async () => {
     const run = await start("support-desk", "Where is order A-1043?", { conversationId: "chat-1" });
     await executeRun(run.id, never);

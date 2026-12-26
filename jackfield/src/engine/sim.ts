@@ -51,10 +51,12 @@ function decide(messages: BaseMessage[], tools: Tool[]): { calls: { name: string
   for (const r of results) {
     try { Object.assign(known, JSON.parse(r.text)); } catch { /* prose result */ }
   }
-  const wanted = words(ask);
+  // compile.ts puts recalled facts above the message. They are context, not part of the request.
+  const request = ask.replace(/^Facts remembered from earlier:\n[^]*?\n\n/, "");
+  const wanted = words(request);
   const fits = tools
     .filter((t) => !used.has(t.name))
-    .map((t) => ({ t, score: overlap(wanted, words(`${t.name.replaceAll("_", " ")} ${t.description}`)), args: fill(t, ask, known) }))
+    .map((t) => ({ t, score: overlap(wanted, words(`${t.name.replaceAll("_", " ")} ${t.description}`)), args: fill(t, request, known) }))
     // Act only when asked for by name: "refund" for issue_refund, not just "order".
     .filter((x) => x.args && x.score > 0 && (x.t.readOnly || overlap(wanted, words(x.t.name.replaceAll("_", " "))) > 0))
     .sort((a, b) => b.score - a.score);
