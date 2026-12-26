@@ -16,6 +16,17 @@ const limits = { maxSteps: 50, maxUsd: 0.5 };
 
 export type Starter = { id: string; name: string; pattern: string; description: string; flow: Flow };
 
+export const BLANK: Flow = {
+  limits,
+  nodes: [
+    mod("input", "input", "Input", 0, 0, { sample: "Hello! What can you do?" }),
+    mod("agent", "agent", "Agent", 304, 0, { system: "You are a helpful assistant.", prompt: "{{input}}", strategy: "priority", maxTurns: 8 }),
+    mod("output", "output", "Output", 680, 0, { template: "{{last}}" }),
+    dry("model", 180, 310),
+  ],
+  edges: ["input.out > agent.in", "agent.out > output.in", "model.model > agent.model"].map((c) => cable(c as Cable)),
+};
+
 export const STARTERS: Starter[] = [
   {
     id: "support-desk",
@@ -25,15 +36,15 @@ export const STARTERS: Starter[] = [
     flow: {
       limits,
       nodes: [
-        mod("input", "ask", "Customer message", 0, 120, { sample: "My order A-1042 arrived with a cracked lid. I'd like a refund, please." }),
-        mod("agent", "support", "Support agent", 320, 40, {
+        mod("input", "ask", "Customer message", 0, 0, { sample: "My order A-1042 arrived with a cracked lid. I'd like a refund, please." }),
+        mod("agent", "support", "Support agent", 304, 0, {
           system: "You are the support agent for a coffee equipment shop.\nLook up the order and the relevant policy before you answer. If the policy allows a refund, issue it for the full order amount.\nBe warm and brief. Never promise something a tool has not confirmed.",
           prompt: "{{input}}", strategy: "priority", maxTurns: 8,
         }),
-        mod("output", "reply", "Reply", 720, 120, { template: "{{last}}" }),
-        dry("model", 220, 460),
-        mod("tools", "helpdesk", "Helpdesk tools", 440, 460, { source: "helpdesk", tools: [{ name: "lookup_order", policy: "auto" }, { name: "search_policies", policy: "auto" }, { name: "issue_refund", policy: "ask" }] }),
-        mod("memory", "memory", "Conversation", 680, 460, { window: 20, recall: 4, write: false, scope: "conversation" }),
+        mod("output", "reply", "Reply", 680, 0, { template: "{{last}}" }),
+        dry("model", 180, 310),
+        mod("tools", "helpdesk", "Helpdesk tools", 398, 310, { source: "helpdesk", tools: [{ name: "lookup_order", policy: "auto" }, { name: "search_policies", policy: "auto" }, { name: "issue_refund", policy: "ask" }] }),
+        mod("memory", "memory", "Conversation", 628, 310, { window: 20, recall: 4, write: false, scope: "conversation" }),
       ],
       edges: ["ask.out > support.in", "support.out > reply.in", "model.model > support.model", "helpdesk.tools > support.tools", "memory.memory > support.memory"].map((c) => cable(c as Cable)),
     },
@@ -46,14 +57,14 @@ export const STARTERS: Starter[] = [
     flow: {
       limits,
       nodes: [
-        mod("input", "question", "Question", 0, 180, { sample: "Should a five-person startup run its own Postgres or use a managed service?" }),
-        mod("agent", "advocate", "Case for", 300, 0, { system: "Make the strongest honest case in favour of the idea in the question. Five points at most. Say what evidence would change your mind.", prompt: "{{input}}", strategy: "priority", maxTurns: 6 }),
-        mod("agent", "skeptic", "Case against", 300, 330, { system: "Make the strongest honest case against the idea in the question. Five points at most. Name hidden costs and failure modes.", prompt: "{{input}}", strategy: "priority", maxTurns: 6 }),
-        mod("agent", "editor", "Editor", 700, 150, { system: "Write a one-page brief for a busy decision maker. Open with the recommendation. Then the two best points on each side, and what to check first.", prompt: "Question: {{input}}\n\nFor:\n{{nodes.advocate}}\n\nAgainst:\n{{nodes.skeptic}}", strategy: "priority", maxTurns: 4 }),
-        mod("output", "brief", "Brief", 1080, 210, { template: "{{last}}" }),
-        dry("model", 520, 640),
+        mod("input", "question", "Question", 0, 200, { sample: "Should a five-person startup run its own Postgres or use a managed service?" }),
+        mod("agent", "advocate", "Case for", 304, 0, { system: "Make the strongest honest case in favour of the idea in the question. Five points at most. Say what evidence would change your mind.", prompt: "{{input}}", strategy: "priority", maxTurns: 6 }),
+        mod("agent", "skeptic", "Case against", 304, 420, { system: "Make the strongest honest case against the idea in the question. Five points at most. Name hidden costs and failure modes.", prompt: "{{input}}", strategy: "priority", maxTurns: 6 }),
+        mod("agent", "editor", "Editor", 690, 200, { system: "Write a one-page brief for a busy decision maker. Open with the recommendation. Then the two best points on each side, and what to check first.", prompt: "Question: {{input}}\n\nFor:\n{{nodes.advocate}}\n\nAgainst:\n{{nodes.skeptic}}", strategy: "priority", maxTurns: 4 }),
+        mod("output", "brief", "Brief", 1066, 200, { template: "{{last}}" }),
+        dry("first", 408, 262), dry("second", 540, 690),
       ],
-      edges: ["question.out > advocate.in", "question.out > skeptic.in", "advocate.out > editor.in", "skeptic.out > editor.in", "editor.out > brief.in", "model.model > advocate.model", "model.model > skeptic.model", "model.model > editor.model"].map((c) => cable(c as Cable)),
+      edges: ["question.out > advocate.in", "question.out > skeptic.in", "advocate.out > editor.in", "skeptic.out > editor.in", "editor.out > brief.in", "first.model > advocate.model", "second.model > skeptic.model", "second.model > editor.model"].map((c) => cable(c as Cable)),
     },
   },
   {
@@ -64,12 +75,12 @@ export const STARTERS: Starter[] = [
     flow: {
       limits,
       nodes: [
-        mod("input", "brief", "Brief", 0, 140, { sample: "Announce to customers that we are ending support for Internet Explorer." }),
-        mod("agent", "writer", "Writer", 280, 60, { system: "Write what the brief asks for in plain, specific language, under 150 words. When you get notes, revise the draft and return only the new draft.", prompt: "{{last}}", strategy: "priority", maxTurns: 4 }),
-        mod("agent", "critic", "Critic", 660, 60, { system: "Judge the draft against the brief: accurate, specific, no filler. If it is ready, reply with PASS on the first line. Otherwise give at most three concrete notes.", prompt: "Brief: {{input}}\n\nDraft:\n{{nodes.writer}}", strategy: "priority", maxTurns: 4 }),
-        mod("router", "verdict", "Verdict", 1040, 110, { mode: "rules", branches: [{ id: "ready", label: "Passed", test: "contains", value: "PASS" }, { id: "enough", label: "Third lap", test: "lap", value: "3" }, { id: "again", label: "Otherwise", test: "else", value: "" }] }),
-        mod("output", "final", "Final draft", 1340, 60, { template: "{{nodes.writer}}" }),
-        dry("model", 520, 460),
+        mod("input", "brief", "Brief", 0, 0, { sample: "Announce to customers that we are ending support for Internet Explorer." }),
+        mod("agent", "writer", "Writer", 304, 0, { system: "Write what the brief asks for in plain, specific language, under 150 words. When you get notes, revise the draft and return only the new draft.", prompt: "{{last}}", strategy: "priority", maxTurns: 4 }),
+        mod("agent", "critic", "Critic", 680, 0, { system: "Judge the draft against the brief: accurate, specific, no filler. If it is ready, reply with PASS on the first line. Otherwise give at most three concrete notes.", prompt: "Brief: {{input}}\n\nDraft:\n{{nodes.writer}}", strategy: "priority", maxTurns: 4 }),
+        mod("router", "verdict", "Verdict", 1056, 0, { mode: "rules", branches: [{ id: "ready", label: "Passed", test: "contains", value: "PASS" }, { id: "enough", label: "Third lap", test: "lap", value: "3" }, { id: "again", label: "Otherwise", test: "else", value: "" }] }),
+        mod("output", "final", "Final draft", 1360, 0, { template: "{{nodes.writer}}" }),
+        dry("model", 540, 440),
       ],
       edges: ["brief.out > writer.in", "writer.out > critic.in", "critic.out > verdict.in", "verdict.ready > final.in", "verdict.enough > final.in", "verdict.again > writer.in", "model.model > writer.model", "model.model > critic.model"].map((c) => cable(c as Cable)),
     },
@@ -82,13 +93,13 @@ export const STARTERS: Starter[] = [
     flow: {
       limits,
       nodes: [
-        mod("input", "message", "Message", 0, 200, { sample: "The app crashes with error 500 every time I export a report." }),
-        mod("router", "sort", "Sort", 260, 160, { mode: "model", branches: [{ id: "bug", label: "Bug report", test: "contains", value: "Something is broken, crashes or shows an error" }, { id: "billing", label: "Billing", test: "contains", value: "Invoices, payments, charges, plan changes" }, { id: "other", label: "Anything else", test: "else", value: "Everything that fits nowhere else" }] }),
-        mod("agent", "engineer", "Engineer", 640, 0, { system: "You triage bug reports. Restate the problem, list the likely causes in order, and ask for the one detail that would narrow it down most.", prompt: "{{input}}", strategy: "adaptive", maxTurns: 4 }),
-        mod("agent", "accounts", "Accounts", 640, 340, { system: "You handle billing questions. Be exact about amounts and dates, and say what happens next.", prompt: "{{input}}", strategy: "cheapest", maxTurns: 4 }),
-        mod("output", "answer", "Answer", 1040, 240, { template: "{{last}}" }),
-        mod("model", "first", "First choice", 300, 660, { model: "sim/outage" }),
-        mod("model", "second", "Fallback", 560, 660, { model: "sim/dry-run" }),
+        mod("input", "message", "Message", 0, 180, { sample: "The app crashes with error 500 every time I export a report." }),
+        mod("router", "sort", "Sort", 300, 180, { mode: "model", branches: [{ id: "bug", label: "Bug report", test: "contains", value: "Something is broken, crashes or shows an error" }, { id: "billing", label: "Billing", test: "contains", value: "Invoices, payments, charges, plan changes" }, { id: "other", label: "Anything else", test: "else", value: "Everything that fits nowhere else" }] }),
+        mod("agent", "engineer", "Engineer", 610, 0, { system: "You triage bug reports. Restate the problem, list the likely causes in order, and ask for the one detail that would narrow it down most.", prompt: "{{input}}", strategy: "adaptive", maxTurns: 4 }),
+        mod("agent", "accounts", "Accounts", 610, 400, { system: "You handle billing questions. Be exact about amounts and dates, and say what happens next.", prompt: "{{input}}", strategy: "cheapest", maxTurns: 4 }),
+        mod("output", "answer", "Answer", 990, 180, { template: "{{last}}" }),
+        mod("model", "first", "First choice", 200, 660, { model: "sim/outage" }),
+        mod("model", "second", "Fallback", 440, 660, { model: "sim/dry-run" }),
       ],
       edges: ["message.out > sort.in", "sort.bug > engineer.in", "sort.billing > accounts.in", "sort.other > answer.in", "engineer.out > answer.in", "accounts.out > answer.in", "first.model > sort.model", "second.model > sort.model", "first.model > engineer.model", "second.model > engineer.model", "second.model > accounts.model"].map((c) => cable(c as Cable)),
     },

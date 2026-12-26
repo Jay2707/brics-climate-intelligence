@@ -5,6 +5,8 @@ import type { Ranked } from "./routing";
 
 export type ToolStage = { name: "validate" | "approve" | "journal" | "limit" | "execute" | "clip"; ms: number; note?: string };
 export type MemoryHit = { id: string; content: string; score: number; parts: { match: number; importance: number; recency: number; pinned: boolean } };
+/** How much each part adds to a memory's score. */
+export const RECALL_WEIGHTS = { match: 0.6, importance: 0.25, recency: 0.15 };
 export type RunStatus = "queued" | "running" | "waiting" | "done" | "failed" | "cancelled";
 export type ApprovalRequest = { id: string; node: string; kind: "tool" | "gate"; title: string; detail: string; args?: Record<string, unknown> };
 

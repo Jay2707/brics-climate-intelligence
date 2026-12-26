@@ -1,4 +1,4 @@
-import type { MemoryHit } from "@/core/events";
+import { RECALL_WEIGHTS, type MemoryHit } from "@/core/events";
 import type { NodeOf } from "@/core/flow";
 import { db, memories, messages } from "@/db";
 import { AIMessage, HumanMessage, type BaseMessage } from "@langchain/core/messages";
@@ -9,7 +9,6 @@ import type { Tool } from "./tools";
    Postgres full-text search. Recall is ranked by three visible parts, so the memory page can
    show why a fact was picked. */
 
-export const WEIGHTS = { match: 0.6, importance: 0.25, recency: 0.15 };
 const HALF_LIFE_DAYS = 30;
 
 export async function recentTurns(agentId: string, conversationId: string, limit: number): Promise<BaseMessage[]> {
@@ -39,7 +38,7 @@ export async function recall(agentId: string, conversationId: string | null, que
   return rows
     .map(({ id, content, importance, pinned, match, ageDays }): MemoryHit => {
       const parts = { match: match / best, importance, recency: 0.5 ** (ageDays / HALF_LIFE_DAYS), pinned };
-      return { id, content, parts, score: WEIGHTS.match * parts.match + WEIGHTS.importance * importance + WEIGHTS.recency * parts.recency };
+      return { id, content, parts, score: RECALL_WEIGHTS.match * parts.match + RECALL_WEIGHTS.importance * importance + RECALL_WEIGHTS.recency * parts.recency };
     })
     .sort((a, b) => Number(b.parts.pinned) - Number(a.parts.pinned) || b.score - a.score)
     .slice(0, limit);

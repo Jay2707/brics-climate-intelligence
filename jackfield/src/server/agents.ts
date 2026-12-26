@@ -36,7 +36,7 @@ export async function deploy(id: string, note: string) {
     const [last] = await tx.select({ n: sql<number>`coalesce(max(${versions.number}), 0)`.mapWith(Number) }).from(versions).where(eq(versions.agentId, id));
     const number = last!.n + 1;
     await tx.insert(versions).values({ agentId: id, number, flow: agent.draft, note });
-    await tx.update(agents).set({ liveVersion: number, ...(agent.liveVersion === null ? { publicChat: true } : {}), ...(fresh ? { apiKeyHash: fresh.hash, apiKeyHint: fresh.hint } : {}) }).where(eq(agents.id, id));
+    await tx.update(agents).set({ liveVersion: number, ...(fresh ? { apiKeyHash: fresh.hash, apiKeyHint: fresh.hint } : {}) }).where(eq(agents.id, id));
     return number;
   });
   return { agent: publicAgent(await agentById(id)), version, key: fresh?.key ?? null };
