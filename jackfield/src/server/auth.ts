@@ -7,7 +7,7 @@ import { HttpError } from "./http";
 /* The studio is single-tenant: one password for the people who run it.
    With no password it answers requests addressed to localhost, which also stops DNS rebinding. A client
    can send any Host header, so this is only safe while the port itself is bound to loopback. `pnpm dev`,
-   `pnpm start` and compose.yaml all do that, and the Docker image refuses to run open on its own. */
+   `pnpm start` and compose.yaml all do that, and the Docker image keeps the studio locked until a password is set. */
 
 export const SESSION = "jackfield_session";
 const WEEK = 7 * 86_400;

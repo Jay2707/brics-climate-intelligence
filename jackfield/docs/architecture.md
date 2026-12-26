@@ -114,7 +114,7 @@ in one conversation is never recalled in another unless it was saved as shared.
 
 ## Safety
 
-- The studio needs a password unless its port is bound to this machine. The Docker image refuses to run without one.
+- The studio needs a password unless its port is bound to this machine. On its own, the Docker image keeps the studio locked until you set one.
 - API keys are stored as hashes and shown once.
 - Tools and MCP servers cannot reach private addresses. The check happens on the resolved address at connect time, so a DNS name that changes its answer does not get through.
 - Local-command MCP servers come only from `mcp.json`. The studio can add HTTP servers but cannot start a process.
