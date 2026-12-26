@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "helpdesk": {
+      "name": "Helpdesk (example)",
+      "command": "npx",
+      "args": ["tsx", "mcp-servers/helpdesk.ts"]
+    }
+  }
+}
