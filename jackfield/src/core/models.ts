@@ -19,7 +19,7 @@ export type Model = {
   /** USD per million tokens. */
   usd: { in: number; out: number; cached: number };
   /** Prompts above this many tokens are billed at a higher rate. */
-  long?: { above: number; in: number; out: number };
+  long?: { above: number; in: number; out: number; cached: number };
   note: string;
 };
 
@@ -27,10 +27,10 @@ export type Model = {
 export const MODELS: Model[] = [
   { id: "anthropic/claude-opus-5-6", name: "Claude Opus 5.6", provider: "anthropic", tier: "large", context: 1_000_000, usd: { in: 4, out: 20, cached: 0.2 }, note: "Hard reasoning and long tool loops" },
   { id: "anthropic/claude-sonnet-5-6", name: "Claude Sonnet 5.6", provider: "anthropic", tier: "mid", context: 1_000_000, usd: { in: 2, out: 10, cached: 0.1 }, note: "Everyday agent work" },
-  { id: "anthropic/claude-haiku-5-5", name: "Claude Haiku 5.5", provider: "anthropic", tier: "small", context: 1_000_000, usd: { in: 0.1, out: 0.5, cached: 0.01 }, long: { above: 100_000, in: 0.5, out: 2.5 }, note: "Routing, extraction, high volume" },
-  { id: "openai/gpt-6.3-astra", name: "GPT-6.3 Astra", provider: "openai", tier: "large", context: 922_000, usd: { in: 8, out: 40, cached: 0.4 }, long: { above: 272_000, in: 16, out: 60 }, note: "OpenAI flagship" },
-  { id: "openai/gpt-6.2-sol", name: "GPT-6.2 Sol", provider: "openai", tier: "mid", context: 922_000, usd: { in: 2, out: 10, cached: 0.1 }, long: { above: 272_000, in: 4, out: 15 }, note: "Everyday agent work" },
-  { id: "openai/gpt-6-luna", name: "GPT-6 Luna", provider: "openai", tier: "small", context: 922_000, usd: { in: 0.1, out: 0.5, cached: 0.01 }, long: { above: 272_000, in: 0.2, out: 0.75 }, note: "Routing, extraction, high volume" },
+  { id: "anthropic/claude-haiku-5-5", name: "Claude Haiku 5.5", provider: "anthropic", tier: "small", context: 1_000_000, usd: { in: 0.1, out: 0.5, cached: 0.01 }, long: { above: 100_000, in: 0.5, out: 2.5, cached: 0.05 }, note: "Routing, extraction, high volume" },
+  { id: "openai/gpt-6.3-astra", name: "GPT-6.3 Astra", provider: "openai", tier: "large", context: 922_000, usd: { in: 8, out: 40, cached: 0.4 }, long: { above: 272_000, in: 16, out: 60, cached: 0.8 }, note: "OpenAI flagship" },
+  { id: "openai/gpt-6.2-sol", name: "GPT-6.2 Sol", provider: "openai", tier: "mid", context: 922_000, usd: { in: 2, out: 10, cached: 0.1 }, long: { above: 272_000, in: 4, out: 15, cached: 0.2 }, note: "Everyday agent work" },
+  { id: "openai/gpt-6-luna", name: "GPT-6 Luna", provider: "openai", tier: "small", context: 922_000, usd: { in: 0.1, out: 0.5, cached: 0.01 }, long: { above: 272_000, in: 0.2, out: 0.75, cached: 0.02 }, note: "Routing, extraction, high volume" },
   { id: "google/gemini-4-carbon", name: "Gemini 4 Carbon", provider: "google", tier: "large", context: 1_048_576, usd: { in: 4, out: 20, cached: 0.2 }, note: "Google flagship" },
   // Intro price of 0.75 / 3.75 ends 2026-12-31; the standing price is used so estimates never run low.
   { id: "google/gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "google", tier: "mid", context: 1_048_576, usd: { in: 1.5, out: 7.5, cached: 0.15 }, note: "Fast, wide context" },
@@ -49,7 +49,7 @@ export type Usage = { in: number; out: number; cached: number };
 export function costOf(model: Model, usage: Usage): number {
   const rate = model.long && usage.in > model.long.above ? model.long : model.usd;
   const fresh = Math.max(0, usage.in - usage.cached);
-  return (fresh * rate.in + usage.cached * model.usd.cached + usage.out * rate.out) / 1e6;
+  return (fresh * rate.in + usage.cached * rate.cached + usage.out * rate.out) / 1e6;
 }
 
 /** Rough enough for routing and budgets, never used for billing. */

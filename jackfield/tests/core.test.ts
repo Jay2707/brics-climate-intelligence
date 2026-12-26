@@ -63,6 +63,7 @@ test("cost counts cached tokens at the cached price and long prompts at the long
   expect(costOf(opus, { in: 1_000_000, out: 100_000, cached: 900_000 })).toBeCloseTo(0.1 * 4 + 0.9 * 0.2 + 0.1 * 20);
   const haiku = modelById("anthropic/claude-haiku-5-5")!;
   expect(costOf(haiku, { in: 200_000, out: 0, cached: 0 })).toBeCloseTo(0.2 * 0.5);
+  expect(costOf(haiku, { in: 200_000, out: 0, cached: 200_000 })).toBeCloseTo(0.2 * 0.05, 6);
 });
 
 describe("routing", () => {

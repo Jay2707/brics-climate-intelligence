@@ -86,9 +86,23 @@ src/ui       the studio and the landing page
 
 ## Put it on a server
 
-1. Set `STUDIO_PASSWORD` in `.env`.
-2. Point a reverse proxy with HTTPS at `127.0.0.1:3000`. Do the first step before this one.
-3. Add workers when you need them: `docker compose up -d --scale worker=4`.
+Set a password first. Without one, a proxy can leave the studio open to everyone.
+
+```bash
+echo "STUDIO_PASSWORD=$(openssl rand -hex 24)" >> .env && docker compose up -d
+```
+
+Then put HTTPS in front of it. [Caddy](https://caddyserver.com) does that in one line:
+
+```bash
+caddy reverse-proxy --from agents.example.com --to 127.0.0.1:3000
+```
+
+Add workers when you need them:
+
+```bash
+docker compose up -d --scale worker=4
+```
 
 ## Add things
 
